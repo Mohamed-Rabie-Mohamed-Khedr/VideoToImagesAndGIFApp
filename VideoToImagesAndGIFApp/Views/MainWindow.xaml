@@ -1,0 +1,205 @@
+<Window x:Class="VideoToImagesAndGIFApp.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:dd="clr-namespace:VideoToImagesAndGIFApp.Views"
+        xmlns:m="clr-namespace:VideoToImagesAndGIFApp.Core.Models;assembly=VideoToImagesAndGIFApp.Core"
+        xmlns:vm="clr-namespace:VideoToImagesAndGIFApp.Core.ViewModels;assembly=VideoToImagesAndGIFApp.Core"
+        Title="{DynamicResource AppTitle}"
+        Width="780"
+        Height="640"
+        MinWidth="700"
+        MinHeight="560"
+        WindowStartupLocation="CenterScreen"
+        FlowDirection="{Binding FlowDirection}">
+    <Window.DataContext>
+        <vm:MainViewModel />
+    </Window.DataContext>
+    <DockPanel Margin="{StaticResource WindowMargin}">
+        <DockPanel DockPanel.Dock="Top" Margin="{StaticResource SectionMargin}">
+            <Button DockPanel.Dock="Right"
+                    Command="{Binding ToggleLanguageCommand}"
+                    Content="{DynamicResource SwitchLang}"
+                    Padding="12,4" />
+            <TextBlock FontSize="18"
+                       FontWeight="SemiBold"
+                       Text="{DynamicResource AppTitle}"
+                       VerticalAlignment="Center" />
+        </DockPanel>
+        <StackPanel DockPanel.Dock="Bottom">
+            <ProgressBar Height="8" Maximum="100" Value="{Binding Progress}" />
+            <DockPanel Margin="{StaticResource SectionMargin}">
+                <TextBlock DockPanel.Dock="Right"
+                           Margin="{StaticResource ControlGap}"
+                           Text="{Binding Progress, StringFormat={}{0:0}%}" />
+                <TextBlock Text="{Binding StatusText}" />
+            </DockPanel>
+            <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                <Button Command="{Binding OpenOutputCommand}"
+                        Content="{DynamicResource OpenOutput}"
+                        IsEnabled="{Binding IsDone}"
+                        Margin="{StaticResource ControlGap}"
+                        Padding="12,6" />
+                <Button Command="{Binding CancelCommand}"
+                        Content="{DynamicResource Cancel}"
+                        IsEnabled="{Binding IsRunning}"
+                        Margin="{StaticResource ControlGap}"
+                        Padding="12,6" />
+                <Button Command="{Binding StartCommand}"
+                        Content="{DynamicResource Start}"
+                        Style="{StaticResource AccentButton}" />
+            </StackPanel>
+        </StackPanel>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <Border Grid.Row="0"
+                    MinHeight="140"
+                    Padding="{StaticResource CardPadding}"
+                    Background="Transparent"
+                    BorderBrush="{DynamicResource DropBorderBrush}"
+                    BorderThickness="2"
+                    CornerRadius="{StaticResource CardRadius}"
+                    dd:DropZone.Enable="True"
+                    dd:DropZone.File="{Binding InputPath, Mode=TwoWay}">
+                <StackPanel HorizontalAlignment="Center">
+                    <TextBlock FontSize="15"
+                               HorizontalAlignment="Center"
+                               Text="{DynamicResource DropHint}" />
+                    <Button HorizontalAlignment="Center"
+                            Margin="{StaticResource SectionMargin}"
+                            Padding="16,6"
+                            Command="{Binding BrowseCommand}"
+                            Content="{DynamicResource Browse}"
+                            IsEnabled="{Binding IsIdle}" />
+                    <TextBlock MaxWidth="600"
+                               Margin="{StaticResource SectionMargin}"
+                               Text="{Binding InputPath}"
+                               TextAlignment="Center"
+                               TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Border>
+            <DockPanel Grid.Row="1" Margin="{StaticResource SectionMargin}">
+                <TextBlock DockPanel.Dock="Left"
+                           FontWeight="SemiBold"
+                           Text="{DynamicResource VideoInfo}" />
+                <TextBlock Margin="{StaticResource ControlGap}"
+                           Text="{Binding VideoSummary}" />
+            </DockPanel>
+            <Grid Grid.Row="2" Margin="{StaticResource SectionMargin}">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition />
+                    <ColumnDefinition Width="{StaticResource ColumnGap}" />
+                    <ColumnDefinition />
+                </Grid.ColumnDefinitions>
+                <GroupBox Grid.Column="0"
+                          Header="{DynamicResource GroupOutput}"
+                          IsEnabled="{Binding IsIdle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="mode"
+                                         Content="{DynamicResource ModeImages}"
+                                         IsChecked="{Binding IsImages}"
+                                         Margin="0,0,16,0" />
+                            <RadioButton GroupName="mode"
+                                         Content="{DynamicResource ModeGif}"
+                                         IsChecked="{Binding IsGif}" />
+                        </StackPanel>
+                        <StackPanel Margin="{StaticResource SectionMargin}"
+                                    IsEnabled="{Binding IsImages}"
+                                    Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0"
+                                       Text="{DynamicResource Format}"
+                                       VerticalAlignment="Center" />
+                            <ComboBox MinWidth="110"
+                                      SelectedValuePath="Tag"
+                                      SelectedValue="{Binding Format}">
+                                <ComboBoxItem Tag="{x:Static m:ImageFormat.Png}"
+                                              Content="{DynamicResource FmtPng}" />
+                                <ComboBoxItem Tag="{x:Static m:ImageFormat.Jpg}"
+                                              Content="{DynamicResource FmtJpg}" />
+                                <ComboBoxItem Tag="{x:Static m:ImageFormat.Webp}"
+                                              Content="{DynamicResource FmtWebp}" />
+                            </ComboBox>
+                        </StackPanel>
+                        <StackPanel Margin="{StaticResource SectionMargin}"
+                                    IsEnabled="{Binding IsGif}"
+                                    Orientation="Horizontal">
+                            <TextBlock Margin="0,0,8,0"
+                                       Text="{DynamicResource Width}"
+                                       VerticalAlignment="Center" />
+                            <RadioButton GroupName="gw"
+                                         Content="{DynamicResource WidthOriginal}"
+                                         IsChecked="{Binding GifOriginalSize}"
+                                         Margin="0,0,12,0" />
+                            <RadioButton GroupName="gw"
+                                         Content="{DynamicResource WidthCustom}"
+                                         IsChecked="{Binding GifCustomSize}"
+                                         Margin="0,0,8,0" />
+                            <TextBox Width="70"
+                                     IsEnabled="{Binding GifCustomSize}"
+                                     TextWrapping="Wrap"
+                                     Text="{Binding GifWidth, UpdateSourceTrigger=PropertyChanged}" />
+                            <TextBlock Margin="6,0,0,0"
+                                       Text="px"
+                                       VerticalAlignment="Center" />
+                        </StackPanel>
+                    </StackPanel>
+                </GroupBox>
+                <GroupBox Grid.Column="2"
+                          Header="{DynamicResource GroupFrames}"
+                          IsEnabled="{Binding IsIdle}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <RadioButton GroupName="fm"
+                                         Content="{DynamicResource FixedFps}"
+                                         IsChecked="{Binding IsFixedFps}"
+                                         Margin="0,0,12,0" />
+                            <Button Style="{StaticResource StepperButton}"
+                                    Content="-"
+                                    Command="{Binding DecreaseFpsCommand}" />
+                            <TextBox Width="70"
+                                     TextWrapping="Wrap"
+                                     Text="{Binding FixedFps, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Style="{StaticResource StepperButton}"
+                                    Content="+"
+                                    Command="{Binding IncreaseFpsCommand}" />
+                        </StackPanel>
+                        <StackPanel Margin="{StaticResource SectionMargin}"
+                                    Orientation="Horizontal">
+                            <RadioButton GroupName="fm"
+                                         Content="{DynamicResource TotalCount}"
+                                         IsChecked="{Binding IsTotalCount}"
+                                         Margin="0,0,12,0" />
+                            <Button Style="{StaticResource StepperButton}"
+                                    Content="-"
+                                    Command="{Binding DecreaseFramesCommand}" />
+                            <TextBox Width="70"
+                                     TextWrapping="Wrap"
+                                     Text="{Binding TotalFrames, UpdateSourceTrigger=PropertyChanged}" />
+                            <Button Style="{StaticResource StepperButton}"
+                                    Content="+"
+                                    Command="{Binding IncreaseFramesCommand}" />
+                        </StackPanel>
+                        <DockPanel Margin="{StaticResource SectionMargin}">
+                            <TextBlock DockPanel.Dock="Left"
+                                       Text="{DynamicResource Quality}"
+                                       VerticalAlignment="Center" />
+                            <TextBlock DockPanel.Dock="Right"
+                                       Margin="{StaticResource ControlGap}"
+                                       Text="{Binding Quality}"
+                                       VerticalAlignment="Center" />
+                            <Slider IsSnapToTickEnabled="True"
+                                    Maximum="100"
+                                    Minimum="1"
+                                    TickFrequency="1"
+                                    Value="{Binding Quality}" />
+                        </DockPanel>
+                    </StackPanel>
+                </GroupBox>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>

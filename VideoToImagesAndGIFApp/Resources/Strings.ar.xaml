@@ -1,0 +1,34 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+    <sys:String x:Key="AppTitle">فيديو إلى صور و GIF</sys:String>
+    <sys:String x:Key="SwitchLang">English</sys:String>
+    <sys:String x:Key="DropHint">اسحب الفيديو إلى هنا</sys:String>
+    <sys:String x:Key="Browse">تصفح...</sys:String>
+    <sys:String x:Key="VideoInfo">معلومات الفيديو:</sys:String>
+    <sys:String x:Key="GroupOutput">الإخراج</sys:String>
+    <sys:String x:Key="ModeImages">صور</sys:String>
+    <sys:String x:Key="ModeGif">GIF</sys:String>
+    <sys:String x:Key="Format">الصيغة</sys:String>
+    <sys:String x:Key="FmtPng">PNG</sys:String>
+    <sys:String x:Key="FmtJpg">JPG</sys:String>
+    <sys:String x:Key="FmtWebp">WEBP</sys:String>
+    <sys:String x:Key="Width">العرض</sys:String>
+    <sys:String x:Key="WidthOriginal">الأصلي</sys:String>
+    <sys:String x:Key="WidthCustom">مخصص</sys:String>
+    <sys:String x:Key="GroupFrames">الفريمات والجودة</sys:String>
+    <sys:String x:Key="FixedFps">FPS ثابت</sys:String>
+    <sys:String x:Key="TotalCount">عدد الصور</sys:String>
+    <sys:String x:Key="FramesUnit">صورة</sys:String>
+    <sys:String x:Key="Quality">الجودة</sys:String>
+    <sys:String x:Key="Start">ابدأ</sys:String>
+    <sys:String x:Key="Cancel">إلغاء</sys:String>
+    <sys:String x:Key="OpenOutput">فتح</sys:String>
+    <sys:String x:Key="StatusReady">جاهز</sys:String>
+    <sys:String x:Key="StatusProbing">جارٍ قراءة معلومات الفيديو...</sys:String>
+    <sys:String x:Key="StatusRunning">جارٍ التحويل...</sys:String>
+    <sys:String x:Key="StatusDownloading">جارٍ تنزيل FFmpeg...</sys:String>
+    <sys:String x:Key="StatusDone">تم</sys:String>
+    <sys:String x:Key="StatusCancelled">تم الإلغاء</sys:String>
+    <sys:String x:Key="StatusFailed">فشل</sys:String>
+</ResourceDictionary>
