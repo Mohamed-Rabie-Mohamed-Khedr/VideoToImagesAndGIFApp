@@ -28,6 +28,8 @@ public partial class MainViewModel : ObservableObject
     [ObservableProperty] private int _quality = 80;
     [ObservableProperty] private bool _gifOriginalSize = true;
     [ObservableProperty] private int _gifWidth = 640;
+    [ObservableProperty] private string _trimStart = "00:00:00";
+    [ObservableProperty] private string _trimEnd = "00:00:00";
     [ObservableProperty] private bool _isRunning;
     [ObservableProperty] private double _progress;
     [ObservableProperty] private string? _outputPath;
@@ -139,6 +141,7 @@ public partial class MainViewModel : ObservableObject
 
     partial void OnVideoChanged(VideoInfo? value)
     {
+        if (value is not null) TrimEnd = ArgsBuilder.FormatTime(value.Duration);
         StartCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(VideoSummary));
     }
@@ -188,7 +191,9 @@ public partial class MainViewModel : ObservableObject
     private async Task StartAsync()
     {
         var input = InputPath!;
-        var duration = Video!.Duration;
+        var start = ArgsBuilder.ParseTime(TrimStart);
+        var end = ArgsBuilder.ParseTime(TrimEnd);
+        var duration = (end > 0 ? end : Video!.Duration) - start;
         var fps = ArgsBuilder.Fps(duration, FrameMode, FixedFps, TotalFrames);
         var count = FrameMode == FrameMode.TotalCount ? TotalFrames : (int?)null;
         _cts = new CancellationTokenSource();
@@ -199,8 +204,8 @@ public partial class MainViewModel : ObservableObject
         {
             var output = OutputTarget(input);
             var args = Mode == OutputMode.Images
-                ? ArgsBuilder.Images(input, output, Format, fps, count, Quality)
-                : ArgsBuilder.Gif(input, output, fps, count, Quality, GifOriginalSize ? 0 : GifWidth);
+                ? ArgsBuilder.Images(input, output, Format, fps, count, Quality, start, end)
+                : ArgsBuilder.Gif(input, output, fps, count, Quality, GifOriginalSize ? 0 : GifWidth, start, end);
             await _ffmpeg.ConvertAsync(args, duration, new Progress<double>(p => Progress = p), _cts.Token);
             OutputPath = output;
             Progress = 100;
@@ -278,4 +283,16 @@ public partial class MainViewModel : ObservableObject
 
     [RelayCommand]
     private void DecreaseFrames() => TotalFrames = Math.Max(1, TotalFrames - 10);
+
+    [RelayCommand]
+    private void IncreaseTrimStart() => TrimStart = ArgsBuilder.FormatTime(ArgsBuilder.ParseTime(TrimStart) + 1);
+
+    [RelayCommand]
+    private void DecreaseTrimStart() => TrimStart = ArgsBuilder.FormatTime(Math.Max(0, ArgsBuilder.ParseTime(TrimStart) - 1));
+
+    [RelayCommand]
+    private void IncreaseTrimEnd() => TrimEnd = ArgsBuilder.FormatTime(ArgsBuilder.ParseTime(TrimEnd) + 1);
+
+    [RelayCommand]
+    private void DecreaseTrimEnd() => TrimEnd = ArgsBuilder.FormatTime(Math.Max(0, ArgsBuilder.ParseTime(TrimEnd) - 1));
 }

@@ -6,6 +6,9 @@
     <sys:String x:Key="DropHint">Drag &amp; drop a video here</sys:String>
     <sys:String x:Key="Browse">Browse...</sys:String>
     <sys:String x:Key="VideoInfo">Video info:</sys:String>
+    <sys:String x:Key="Range">Range</sys:String>
+    <sys:String x:Key="TrimStart">Start</sys:String>
+    <sys:String x:Key="TrimEnd">End</sys:String>
     <sys:String x:Key="GroupOutput">Output</sys:String>
     <sys:String x:Key="ModeImages">Images</sys:String>
     <sys:String x:Key="ModeGif">GIF</sys:String>

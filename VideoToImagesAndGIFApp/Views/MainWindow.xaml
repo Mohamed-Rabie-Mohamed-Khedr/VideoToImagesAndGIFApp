@@ -54,6 +54,7 @@
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <Border Grid.Row="0"
                     MinHeight="140"
@@ -88,7 +89,39 @@
                 <TextBlock Margin="{StaticResource ControlGap}"
                            Text="{Binding VideoSummary}" />
             </DockPanel>
-            <Grid Grid.Row="2" Margin="{StaticResource SectionMargin}">
+            <StackPanel Grid.Row="2"
+                        Margin="{StaticResource SectionMargin}"
+                        IsEnabled="{Binding IsIdle}"
+                        Orientation="Horizontal">
+                <TextBlock FontWeight="SemiBold"
+                           Text="{DynamicResource Range}"
+                           VerticalAlignment="Center" />
+                <TextBlock Margin="16,0,8,0"
+                           Text="{DynamicResource TrimStart}"
+                           VerticalAlignment="Center" />
+                <Button Style="{StaticResource StepperButton}"
+                        Content="-"
+                        Command="{Binding DecreaseTrimStartCommand}" />
+                <TextBox Width="90"
+                         TextWrapping="Wrap"
+                         Text="{Binding TrimStart, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Style="{StaticResource StepperButton}"
+                        Content="+"
+                        Command="{Binding IncreaseTrimStartCommand}" />
+                <TextBlock Margin="16,0,8,0"
+                           Text="{DynamicResource TrimEnd}"
+                           VerticalAlignment="Center" />
+                <Button Style="{StaticResource StepperButton}"
+                        Content="-"
+                        Command="{Binding DecreaseTrimEndCommand}" />
+                <TextBox Width="90"
+                         TextWrapping="Wrap"
+                         Text="{Binding TrimEnd, UpdateSourceTrigger=PropertyChanged}" />
+                <Button Style="{StaticResource StepperButton}"
+                        Content="+"
+                        Command="{Binding IncreaseTrimEndCommand}" />
+            </StackPanel>
+            <Grid Grid.Row="3" Margin="{StaticResource SectionMargin}">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition />
                     <ColumnDefinition Width="{StaticResource ColumnGap}" />

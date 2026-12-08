@@ -94,4 +94,42 @@ public class ArgsBuilderTests
         var args = ArgsBuilder.Gif("in.mp4", @"C:\out.gif", 20, 50, 80, 0);
         Assert.Equal("50", args[Array.IndexOf(args, "-frames:v") + 1]);
     }
+
+    [Fact]
+    public void Images_Trim_AddsSsAndTBeforeInput()
+    {
+        var args = ArgsBuilder.Images("in.mp4", @"C:\out", ImageFormat.Png, 10, null, 80, 5, 15);
+        Assert.Equal("5", args[Array.IndexOf(args, "-ss") + 1]);
+        Assert.Equal("10", args[Array.IndexOf(args, "-t") + 1]);
+        Assert.True(Array.IndexOf(args, "-ss") < Array.IndexOf(args, "-i"));
+        Assert.True(Array.IndexOf(args, "-t") < Array.IndexOf(args, "-i"));
+    }
+
+    [Fact]
+    public void Images_NoTrim_OmitsSsAndT()
+    {
+        var args = ArgsBuilder.Images("in.mp4", @"C:\out", ImageFormat.Png, 10, null, 80);
+        Assert.DoesNotContain("-ss", args);
+        Assert.DoesNotContain("-t", args);
+    }
+
+    [Fact]
+    public void Gif_Trim_AddsSsAndT()
+    {
+        var args = ArgsBuilder.Gif("in.mp4", @"C:\out.gif", 10, null, 80, 0, 2, 8);
+        Assert.Equal("2", args[Array.IndexOf(args, "-ss") + 1]);
+        Assert.Equal("6", args[Array.IndexOf(args, "-t") + 1]);
+    }
+
+    [Fact]
+    public void ParseTime_PartsAccumulateAsSexagesimal()
+    {
+        Assert.Equal(90, ArgsBuilder.ParseTime("00:01:30"));
+        Assert.Equal(50.5, ArgsBuilder.ParseTime("00:50.5"));
+        Assert.Equal(30, ArgsBuilder.ParseTime("30"));
+    }
+
+    [Fact]
+    public void FormatTime_RendersHhMmSs() =>
+        Assert.Equal("00:01:30", ArgsBuilder.FormatTime(90));
 }

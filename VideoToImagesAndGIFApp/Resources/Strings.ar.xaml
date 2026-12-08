@@ -6,6 +6,9 @@
     <sys:String x:Key="DropHint">اسحب الفيديو إلى هنا</sys:String>
     <sys:String x:Key="Browse">تصفح...</sys:String>
     <sys:String x:Key="VideoInfo">معلومات الفيديو:</sys:String>
+    <sys:String x:Key="Range">المقطع</sys:String>
+    <sys:String x:Key="TrimStart">البداية</sys:String>
+    <sys:String x:Key="TrimEnd">النهاية</sys:String>
     <sys:String x:Key="GroupOutput">الإخراج</sys:String>
     <sys:String x:Key="ModeImages">صور</sys:String>
     <sys:String x:Key="ModeGif">GIF</sys:String>
