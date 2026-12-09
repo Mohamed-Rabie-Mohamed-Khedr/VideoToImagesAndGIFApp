@@ -8,7 +8,12 @@
     <LangVersion>14.0</LangVersion>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <ApplicationIcon>AppIcon.ico</ApplicationIcon>
+    <AssemblyName>Video To Images And GIF</AssemblyName>
   </PropertyGroup>
+  <ItemGroup>
+    <Content Include="AppIcon.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VideoToImagesAndGIFApp.Core\VideoToImagesAndGIFApp.Core.csproj" />
   </ItemGroup>
