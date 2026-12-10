@@ -1,24 +1,28 @@
 # AGENTS.md
 
 ## نظرة عامة
-تطبيق WPF يحوّل فيديو إلى (أ) صور في مجلد جديد أو (ب) GIF، عبر FFmpeg. المعالجة streaming بالكامل بدون تحميل الفريمات في الذاكرة. ثلاثة مشاريع: واجهة فقط في `VideoToImagesAndGIFApp` وكل المنطق (Models / Services / ViewModels) في DLL مستقل `VideoToImagesAndGIFApp.Core`، والاتجاه: `View ← ViewModel ← Services ← Models`.
+تطبيق Avalonia يحوّل فيديو إلى (أ) صور في مجلد جديد أو (ب) GIF، عبر FFmpeg، ويعمل على Windows و Linux من كود واحد. المعالجة streaming بالكامل بدون تحميل الفريمات في الذاكرة. ثلاثة مشاريع: واجهة فقط في `VideoToImagesAndGIFApp` وكل المنطق (Models / Services / ViewModels) في DLL مستقل `VideoToImagesAndGIFApp.Core`، والاتجاه: `View ← ViewModel ← Services ← Models`.
 
 ## التقنيات
 - .NET 10 و C# 14: Nullable، file-scoped namespaces، records للـ Models، async/await مع CancellationToken.
+- Avalonia 12 (FluentTheme + Inter) مع compiled bindings افتراضياً: كل `{Binding}` يحتاج `x:DataType` في نطاقه.
 - MVVM عبر CommunityToolkit.Mvvm فقط (ObservableProperty / RelayCommand)، بدون DI container.
-- `ffmpeg.exe` و `ffprobe.exe` يُبحث عنهما في `Path.GetTempPath()` ويُحمَّلان من الإنترنت عند أول تشغيل إن لم يكونا موجودين، والاستدعاء مباشرة عبر `Process` بدون مكتبات وسيطة.
-- Fluent theme المدمج `ThemeMode="System"` مع Light/Dark تلقائي (تحذير WPF0001 مُعطّل في csproj).
+- `ffmpeg` و`ffprobe` يُبحث عنهما أولاً في PATH ثم يُحمَّلان إلى `Path.GetTempPath()` عند أول تشغيل إن لم يكونا موجودين (zip على Windows و tar.xz على Linux)، والاستدعاء مباشرة عبر `Process` بدون مكتبات وسيطة.
+- اللغة والثيم: ملفات `Strings.*.axaml` تُحمَّل كـ EmbeddedResource عبر `AvaloniaRuntimeXamlLoader` (الأسماء صريحة في csproj مع `WithCulture="false"` لأن `en`/`ar` في اسم الملف تُولّد satellite assembly)، وتبديل اللغة يستبدل المورد ويغيّر `FlowDirection`.
+- نافذة التطبيق تحمل `AssemblyName` بمسافات (`Video To Images And GIF.exe`)، لذا لا تُستخدم أصلاً `avares://` لملفات المشروع — كل الموارد (Theme و Strings) تُحمَّل من `EmbeddedResource` عبر `AvaloniaRuntimeXamlLoader`.
 
 ## هيكل المجلدات
 ```
 VideoToImagesAndGIFApp/
 ├── AGENTS.md
 ├── VideoToImagesAndGIFApp.slnx
-├── VideoToImagesAndGIFApp/          واجهة WPF فقط
+├── .github/workflows/appimage.yml    بناء AppImage على Ubuntu
+├── VideoToImagesAndGIFApp/          واجهة Avalonia فقط
 │   ├── VideoToImagesAndGIFApp.csproj
-│   ├── App.xaml / App.xaml.cs
-│   ├── Views/         MainWindow.xaml و DropZone.cs
-│   └── Resources/     Strings.ar.xaml و Strings.en.xaml و Theme.xaml
+│   ├── Program.cs                   نقطة الدخول
+│   ├── App.axaml / App.axaml.cs     composition root: ربط Translate و LanguageChanged و PickFile فقط
+│   ├── Views/         MainWindow.axaml و DropZone.cs
+│   └── Resources/     Strings.ar.axaml و Strings.en.axaml و Theme.axaml (EmbeddedResource)
 ├── VideoToImagesAndGIFApp.Core/     DLL لكل المنطق
 │   ├── VideoToImagesAndGIFApp.Core.csproj
 │   ├── Models/        records + enums
@@ -32,9 +36,9 @@ VideoToImagesAndGIFApp/
 - بدون أي تعليقات في ملفات الكود.
 - بدون validation أو شروط لا يمكن أن تتحقق.
 - أقل عدد ممكن من الملفات والسطور، وحل بسيط وفعّال.
-- بدون منطق في Code-behind (يُسمح فقط بـ boilerplate `InitializeComponent`).
+- بدون منطق في Code-behind (يُسمح فقط بـ `InitializeComponent`، وفي `App.axaml.cs` ربط الـ composition root فقط: Translate و LanguageChanged و PickFile).
 - لا تحميل فريمات في الذاكرة، وكل المعالجة streaming عبر FFmpeg.
-- ألوان وتباعد ثابتة من `Theme.xaml`.
+- ألوان وتباعد ثابتة من `Theme.axaml`.
 
 ## أوامر
 - Build: `dotnet build VideoToImagesAndGIFApp.slnx` — يجب أن يكون بدون أي warnings.
@@ -52,8 +56,9 @@ VideoToImagesAndGIFApp/
 - الصور تُحفظ في مجلد جديد بجانب الفيديو باسم `<VideoName>_frames` (لو موجود يُضاف رقم)، والملفات `frame_00001`.
 - Progress bar حقيقي من `-progress pipe:1`، وزر Cancel، وزر فتح المجلد أو الملف بعد الانتهاء، ويفتح المجلد تلقائياً عند نجاح التحويل.
 - قص مقطع: صف «المقطع» أسفل معلومات الفيديو بحقلي بداية ونهاية بصيغة `hh:mm:ss` مع أزرار +/-، يُترجمان إلى `-ss` و`-t` قبل `-i`، والنهاية تُملأ تلقائياً بطول الفيديو عند تحميله، ولا يُحفظان في الإعدادات.
-- واجهة عربي/إنجليزي بتبديل فوري عبر Resource Dictionaries مع FlowDirection صحيح، والافتراضي لغة النظام.
-- حفظ الإعدادات وآخر فيديو مختار في `%APPDATA%\VideoToImagesAndGIFApp\settings.json` واستعادتها تلقائياً عند فتح البرنامج.
+- واجهة عربي/إنجليزي بتبديل فوري عبر استبدال قاموس الموارد و `FlowDirection` الصحيح، والافتراضي لغة النظام.
+- حفظ الإعدادات وآخر فيديو مختار في `ApplicationData/VideoToImagesAndGIFApp/settings.json` (`%APPDATA%` على Windows و `~/.config` على Linux) واستعادتها تلقائياً عند فتح البرنامج.
+- النشر: AppImage فقط، يُبنى على Ubuntu عبر GitHub Actions (`.github/workflows/appimage.yml`) بـ `dotnet publish -r linux-x64 --self-contained` + AppDir + AppRun + ملف `.desktop` وأيقونة PNG من `AppIcon.ico`.
 
 ## معيار الاكتمال
 - `dotnet build` بدون أي warnings، و`dotnet test` ينجح بالكامل.

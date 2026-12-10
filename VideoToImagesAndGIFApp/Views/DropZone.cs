@@ -1,42 +1,48 @@
-using System.Windows;
-using System.Windows.Data;
+using Avalonia;
+using Avalonia.Controls;
+using Avalonia.Data;
+using Avalonia.Input;
 
 namespace VideoToImagesAndGIFApp.Views;
 
-public static class DropZone
+public class DropZone : Border
 {
-    public static readonly DependencyProperty EnableProperty = DependencyProperty.RegisterAttached(
-        "Enable", typeof(bool), typeof(DropZone), new PropertyMetadata(false, OnEnableChanged));
+    public static readonly StyledProperty<string?> FileProperty =
+        AvaloniaProperty.Register<DropZone, string?>(nameof(File), defaultBindingMode: BindingMode.TwoWay);
 
-    public static readonly DependencyProperty FileProperty = DependencyProperty.RegisterAttached(
-        "File", typeof(string), typeof(DropZone), new PropertyMetadata(null));
-
-    public static bool GetEnable(DependencyObject d) => (bool)d.GetValue(EnableProperty);
-
-    public static void SetEnable(DependencyObject d, bool value) => d.SetValue(EnableProperty, value);
-
-    public static string GetFile(DependencyObject d) => (string)d.GetValue(FileProperty);
-
-    public static void SetFile(DependencyObject d, string value) => d.SetValue(FileProperty, value);
-
-    private static void OnEnableChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    public string? File
     {
-        var element = (UIElement)d;
-        element.AllowDrop = true;
-        element.DragOver += (_, args) =>
+        get => GetValue(FileProperty);
+        set => SetValue(FileProperty, value);
+    }
+
+    public DropZone()
+    {
+        DragDrop.SetAllowDrop(this, true);
+        AddHandler(DragDrop.DragOverEvent, (_, e) =>
         {
-            args.Effects = DragDropEffects.Copy;
-            args.Handled = true;
-        };
-        element.Drop += (_, args) =>
+            var over = e.DataTransfer.Contains(DataFormat.File);
+            SetOver(over);
+            e.DragEffects = over ? DragDropEffects.Copy : DragDropEffects.None;
+            e.Handled = true;
+        });
+        AddHandler(DragDrop.DragLeaveEvent, (_, e) =>
         {
-            if (args.Data.GetDataPresent(DataFormats.FileDrop) &&
-                args.Data.GetData(DataFormats.FileDrop) is string[] { Length: > 0 } files)
-            {
-                element.SetCurrentValue(FileProperty, files[0]);
-                BindingOperations.GetBindingExpression(element, FileProperty)?.UpdateSource();
-            }
-            args.Handled = true;
-        };
+            SetOver(false);
+            e.Handled = true;
+        });
+        AddHandler(DragDrop.DropEvent, (_, e) =>
+        {
+            SetOver(false);
+            if (e.DataTransfer.TryGetFiles() is { } files && files.FirstOrDefault() is { } file)
+                File = file.Path.LocalPath;
+            e.Handled = true;
+        });
+    }
+
+    private void SetOver(bool over)
+    {
+        Classes.Remove("over");
+        if (over) Classes.Add("over");
     }
 }

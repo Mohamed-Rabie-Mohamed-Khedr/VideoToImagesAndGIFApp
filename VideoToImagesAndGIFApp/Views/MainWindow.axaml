@@ -1,0 +1,235 @@
+<Window x:Class="VideoToImagesAndGIFApp.Views.MainWindow"
+        xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:controls="using:Avalonia.Controls"
+        xmlns:views="using:VideoToImagesAndGIFApp.Views"
+        xmlns:m="using:VideoToImagesAndGIFApp.Core.Models"
+        xmlns:vm="using:VideoToImagesAndGIFApp.Core.ViewModels"
+        x:DataType="vm:MainViewModel"
+        Title="{DynamicResource AppTitle}"
+        Width="960" Height="620" MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        RequestedThemeVariant="Dark"
+        Background="#15171E">
+	<Window.DataContext>
+		<vm:MainViewModel />
+	</Window.DataContext>
+
+	<Window.Resources>
+		<SolidColorBrush x:Key="Accent" Color="#FFB224" />
+		<SolidColorBrush x:Key="Ink" Color="#15171E" />
+		<SolidColorBrush x:Key="Surface" Color="#20232E" />
+		<SolidColorBrush x:Key="Muted" Color="#949AAC" />
+		<StaticResource x:Key="SliderTrackValueFill" ResourceKey="Accent" />
+		<StaticResource x:Key="SliderTrackValueFillPointerOver" ResourceKey="Accent" />
+		<StaticResource x:Key="SliderTrackValueFillPressed" ResourceKey="Accent" />
+		<StaticResource x:Key="SliderThumbBackground" ResourceKey="Accent" />
+		<StaticResource x:Key="SliderThumbBackgroundPointerOver" ResourceKey="Accent" />
+		<StaticResource x:Key="SliderThumbBackgroundPressed" ResourceKey="Accent" />
+		<StaticResource x:Key="TextControlBorderBrushFocused" ResourceKey="Accent" />
+	</Window.Resources>
+
+	<Window.Styles>
+		<Style Selector="TextBlock.title">
+			<Setter Property="FontWeight" Value="SemiBold" />
+			<Setter Property="Margin" Value="0,0,0,8" />
+		</Style>
+		<Style Selector="TextBlock.muted">
+			<Setter Property="Foreground" Value="{StaticResource Muted}" />
+			<Setter Property="TextAlignment" Value="Center" />
+			<Setter Property="TextTrimming" Value="CharacterEllipsis" />
+		</Style>
+		<Style Selector="Line.film">
+			<Setter Property="StartPoint" Value="0,5" />
+			<Setter Property="EndPoint" Value="4000,5" />
+			<Setter Property="Height" Value="10" />
+			<Setter Property="Margin" Value="0,12" />
+			<Setter Property="Stroke" Value="{StaticResource Ink}" />
+			<Setter Property="StrokeThickness" Value="10" />
+			<Setter Property="StrokeDashArray" Value="1,1.4" />
+		</Style>
+		<Style Selector="Border.seg">
+			<Setter Property="Background" Value="{StaticResource Ink}" />
+			<Setter Property="CornerRadius" Value="10" />
+			<Setter Property="Padding" Value="3" />
+		</Style>
+		<Style Selector="Border.seg RadioButton">
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="Template">
+				<ControlTemplate>
+					<Border Name="item" Background="Transparent" CornerRadius="8" Padding="8">
+						<ContentPresenter Content="{TemplateBinding Content}" HorizontalAlignment="Center" />
+					</Border>
+				</ControlTemplate>
+			</Setter>
+		</Style>
+		<Style Selector="Border.seg RadioButton:checked">
+			<Setter Property="Foreground" Value="{StaticResource Ink}" />
+		</Style>
+		<Style Selector="Border.seg RadioButton:checked /template/ Border#item">
+			<Setter Property="Background" Value="{StaticResource Accent}" />
+		</Style>
+		<Style Selector="RepeatButton.step">
+			<Setter Property="Width" Value="36" />
+			<Setter Property="VerticalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+		</Style>
+		<Style Selector="Button.wide">
+			<Setter Property="Height" Value="46" />
+			<Setter Property="HorizontalAlignment" Value="Stretch" />
+			<Setter Property="HorizontalContentAlignment" Value="Center" />
+			<Setter Property="VerticalContentAlignment" Value="Center" />
+		</Style>
+		<Style Selector="Button.primary /template/ ContentPresenter">
+			<Setter Property="Background" Value="{StaticResource Accent}" />
+			<Setter Property="Foreground" Value="{StaticResource Ink}" />
+		</Style>
+		<Style Selector="Button.primary:pointerover /template/ ContentPresenter">
+			<Setter Property="Background" Value="#FFC555" />
+		</Style>
+		<Style Selector="Button.primary:disabled">
+			<Setter Property="Opacity" Value="0.4" />
+		</Style>
+		<Style Selector="Ellipse.dot">
+			<Setter Property="Width" Value="9" />
+			<Setter Property="Height" Value="9" />
+			<Setter Property="Fill" Value="{StaticResource Muted}" />
+		</Style>
+		<Style Selector="Ellipse.dot.ok">
+			<Setter Property="Fill" Value="#3DD68C" />
+		</Style>
+		<Style Selector="Ellipse.dot.warn">
+			<Setter Property="Fill" Value="{StaticResource Accent}" />
+		</Style>
+		<Style Selector="Ellipse.dot.err">
+			<Setter Property="Fill" Value="#FF6B6B" />
+		</Style>
+	</Window.Styles>
+
+	<Grid ColumnDefinitions="*,320">
+		<DockPanel Margin="24">
+			<DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
+				<Button DockPanel.Dock="Right" Command="{Binding ToggleLanguageCommand}" Content="{DynamicResource SwitchLang}" />
+				<TextBlock FontSize="22" FontWeight="Bold" VerticalAlignment="Center" Text="{DynamicResource AppTitle}" />
+			</DockPanel>
+
+			<StackPanel DockPanel.Dock="Bottom" Margin="0,16,0,0" Spacing="8">
+				<ProgressBar Height="6" Maximum="100" Value="{Binding Progress}" Foreground="{StaticResource Accent}" />
+				<DockPanel>
+					<TextBlock DockPanel.Dock="Right" Text="{Binding Progress, StringFormat={}{0:0}%}" />
+					<Ellipse Classes="dot" Classes.ok="{Binding IsDone}" Classes.warn="{Binding IsCancelled}" Classes.err="{Binding IsFailed}" />
+					<TextBlock Margin="8,0" Text="{Binding StatusText}" TextTrimming="CharacterEllipsis" />
+				</DockPanel>
+			</StackPanel>
+
+			<Grid DockPanel.Dock="Bottom" Margin="0,16,0,0" ColumnDefinitions="*,16,*" IsEnabled="{Binding IsIdle}">
+				<StackPanel>
+					<TextBlock Classes="title" Text="{DynamicResource TrimStart}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" FlowDirection="LeftToRight">
+						<RepeatButton Classes="step" Content="−" Command="{Binding DecreaseTrimStartCommand}" />
+						<TextBox Grid.Column="1" Margin="4,0" TextAlignment="Center" Text="{Binding TrimStart}" />
+						<RepeatButton Grid.Column="2" Classes="step" Content="+" Command="{Binding IncreaseTrimStartCommand}" />
+					</Grid>
+				</StackPanel>
+				<StackPanel Grid.Column="2">
+					<TextBlock Classes="title" Text="{DynamicResource TrimEnd}" />
+					<Grid ColumnDefinitions="Auto,*,Auto" FlowDirection="LeftToRight">
+						<RepeatButton Classes="step" Content="−" Command="{Binding DecreaseTrimEndCommand}" />
+						<TextBox Grid.Column="1" Margin="4,0" TextAlignment="Center" Text="{Binding TrimEnd}" />
+						<RepeatButton Grid.Column="2" Classes="step" Content="+" Command="{Binding IncreaseTrimEndCommand}" />
+					</Grid>
+				</StackPanel>
+			</Grid>
+
+			<views:DropZone File="{Binding InputPath, Mode=TwoWay}">
+				<Border Background="{StaticResource Surface}" CornerRadius="16" ClipToBounds="True">
+					<DockPanel>
+						<Line DockPanel.Dock="Top" Classes="film" />
+						<Line DockPanel.Dock="Bottom" Classes="film" />
+						<StackPanel Margin="24,0" VerticalAlignment="Center" Spacing="12">
+							<Path Width="44" Height="44" Stretch="Uniform" Data="M8,5 V19 L19,12 Z" Fill="{StaticResource Accent}" HorizontalAlignment="Center" />
+							<TextBlock FontSize="18" HorizontalAlignment="Center" Text="{DynamicResource DropHint}" />
+							<Button HorizontalAlignment="Center" Padding="28,8" Command="{Binding BrowseCommand}" Content="{DynamicResource Browse}" IsEnabled="{Binding IsIdle}" />
+							<TextBlock Classes="muted" Text="{Binding InputPath}" />
+							<TextBlock Classes="muted" Text="{Binding VideoSummary}" FlowDirection="LeftToRight" />
+						</StackPanel>
+					</DockPanel>
+				</Border>
+			</views:DropZone>
+		</DockPanel>
+
+		<Border Grid.Column="1" Background="{StaticResource Surface}" Padding="20,24">
+			<DockPanel>
+				<StackPanel DockPanel.Dock="Bottom" Spacing="8">
+					<Button Classes="wide primary" FontSize="16" FontWeight="Bold" IsVisible="{Binding !IsRunning}" Command="{Binding StartCommand}" Content="{DynamicResource Start}" />
+					<Button Classes="wide" IsVisible="{Binding IsRunning}" Command="{Binding CancelCommand}" Content="{DynamicResource Cancel}" />
+					<Button Classes="wide" IsVisible="{Binding IsDone}" Command="{Binding OpenOutputCommand}" Content="{DynamicResource OpenOutput}" />
+				</StackPanel>
+
+				<StackPanel VerticalAlignment="Top" Spacing="24" IsEnabled="{Binding IsIdle}">
+					<StackPanel Spacing="16">
+						<Border Classes="seg">
+							<Grid ColumnDefinitions="*,*">
+								<RadioButton GroupName="mode" Content="{DynamicResource ModeImages}" IsChecked="{Binding IsImages}" />
+								<RadioButton Grid.Column="1" GroupName="mode" Content="{DynamicResource ModeGif}" IsChecked="{Binding IsGif}" />
+							</Grid>
+						</Border>
+						<StackPanel IsVisible="{Binding IsImages}">
+							<TextBlock Classes="title" Text="{DynamicResource Format}" />
+							<ComboBox HorizontalAlignment="Stretch"
+                                      SelectedValue="{Binding Format}"
+                                      SelectedValueBinding="{Binding Tag, DataType=controls:ComboBoxItem}">
+								<ComboBoxItem Tag="{x:Static m:ImageFormat.Png}" Content="{DynamicResource FmtPng}" />
+								<ComboBoxItem Tag="{x:Static m:ImageFormat.Jpg}" Content="{DynamicResource FmtJpg}" />
+								<ComboBoxItem Tag="{x:Static m:ImageFormat.Webp}" Content="{DynamicResource FmtWebp}" />
+							</ComboBox>
+						</StackPanel>
+						<StackPanel IsVisible="{Binding IsGif}">
+							<TextBlock Classes="title" Text="{DynamicResource Width}" />
+							<Border Classes="seg">
+								<Grid ColumnDefinitions="*,*">
+									<RadioButton GroupName="gw" Content="{DynamicResource WidthOriginal}" IsChecked="{Binding GifOriginalSize}" />
+									<RadioButton Grid.Column="1" GroupName="gw" Content="{DynamicResource WidthCustom}" IsChecked="{Binding GifCustomSize}" />
+								</Grid>
+							</Border>
+							<TextBox Margin="0,8,0,0" IsVisible="{Binding GifCustomSize}" Text="{Binding GifWidth}">
+								<TextBox.InnerRightContent>
+									<TextBlock Margin="8,0" VerticalAlignment="Center" Text="px" />
+								</TextBox.InnerRightContent>
+							</TextBox>
+						</StackPanel>
+					</StackPanel>
+
+					<StackPanel>
+						<TextBlock Classes="title" Text="{DynamicResource GroupFrames}" />
+						<Border Classes="seg" Margin="0,0,0,8">
+							<Grid ColumnDefinitions="*,*">
+								<RadioButton GroupName="fm" Content="{DynamicResource FixedFps}" IsChecked="{Binding IsFixedFps}" />
+								<RadioButton Grid.Column="1" GroupName="fm" Content="{DynamicResource TotalCount}" IsChecked="{Binding IsTotalCount}" />
+							</Grid>
+						</Border>
+						<Grid ColumnDefinitions="Auto,*,Auto" FlowDirection="LeftToRight" IsVisible="{Binding IsFixedFps}">
+							<RepeatButton Classes="step" Content="−" Command="{Binding DecreaseFpsCommand}" />
+							<TextBox Grid.Column="1" Margin="4,0" TextAlignment="Center" Text="{Binding FixedFps}" />
+							<RepeatButton Grid.Column="2" Classes="step" Content="+" Command="{Binding IncreaseFpsCommand}" />
+						</Grid>
+						<Grid ColumnDefinitions="Auto,*,Auto" FlowDirection="LeftToRight" IsVisible="{Binding IsTotalCount}">
+							<RepeatButton Classes="step" Content="−" Command="{Binding DecreaseFramesCommand}" />
+							<TextBox Grid.Column="1" Margin="4,0" TextAlignment="Center" Text="{Binding TotalFrames}" />
+							<RepeatButton Grid.Column="2" Classes="step" Content="+" Command="{Binding IncreaseFramesCommand}" />
+						</Grid>
+					</StackPanel>
+
+					<StackPanel>
+						<DockPanel>
+							<TextBlock DockPanel.Dock="Right" Foreground="{StaticResource Accent}" Text="{Binding Quality}" />
+							<TextBlock Classes="title" Text="{DynamicResource Quality}" />
+						</DockPanel>
+						<Slider Minimum="1" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding Quality}" />
+					</StackPanel>
+				</StackPanel>
+			</DockPanel>
+		</Border>
+	</Grid>
+</Window>

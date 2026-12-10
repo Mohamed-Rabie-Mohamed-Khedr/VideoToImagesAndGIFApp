@@ -11,24 +11,38 @@ namespace VideoToImagesAndGIFApp.Core.Services;
 
 public sealed class FfmpegService
 {
-    private const string DownloadUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
+    private const string WindowsUrl = "https://www.gyan.dev/ffmpeg/builds/ffmpeg-release-essentials.zip";
+    private const string LinuxUrl = "https://github.com/BtbN/FFmpeg-Builds/releases/download/latest/ffmpeg-master-latest-linux64-gpl.tar.xz";
 
-    public static string FfmpegPath { get; } = Path.Combine(Path.GetTempPath(), "ffmpeg.exe");
+    private static readonly string Exe = OperatingSystem.IsWindows() ? ".exe" : "";
 
-    public static string FfprobePath { get; } = Path.Combine(Path.GetTempPath(), "ffprobe.exe");
+    public static string FfmpegPath { get; } = Resolve("ffmpeg");
+
+    public static string FfprobePath { get; } = Resolve("ffprobe");
 
     public static bool IsReady => File.Exists(FfmpegPath) && File.Exists(FfprobePath);
 
+    private static string Resolve(string name)
+    {
+        var file = name + Exe;
+        foreach (var dir in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator, StringSplitOptions.RemoveEmptyEntries))
+        {
+            var full = Path.Combine(dir.Trim().Trim('"'), file);
+            if (File.Exists(full)) return full;
+        }
+        return Path.Combine(Path.GetTempPath(), file);
+    }
+
     public static async Task EnsureAsync(IProgress<double> progress, CancellationToken ct)
     {
-        var zip = Path.Combine(Path.GetTempPath(), "ffmpeg.zip");
+        var archive = Path.Combine(Path.GetTempPath(), OperatingSystem.IsWindows() ? "ffmpeg.zip" : "ffmpeg.tar.xz");
         using (var http = new HttpClient { Timeout = Timeout.InfiniteTimeSpan })
-        using (var resp = await http.GetAsync(DownloadUrl, HttpCompletionOption.ResponseHeadersRead, ct))
+        using (var resp = await http.GetAsync(OperatingSystem.IsWindows() ? WindowsUrl : LinuxUrl, HttpCompletionOption.ResponseHeadersRead, ct))
         {
             resp.EnsureSuccessStatusCode();
             var total = resp.Content.Headers.ContentLength ?? 0;
             await using var input = await resp.Content.ReadAsStreamAsync(ct);
-            await using (var output = File.Create(zip))
+            await using (var output = File.Create(archive))
             {
                 var buffer = new byte[81920];
                 long read = 0;
@@ -41,16 +55,36 @@ public sealed class FfmpegService
                 }
             }
         }
-        using (var archive = ZipFile.OpenRead(zip))
-            foreach (var entry in archive.Entries)
+        if (OperatingSystem.IsWindows())
+        {
+            using var zip = ZipFile.OpenRead(archive);
+            foreach (var entry in zip.Entries)
                 if (Path.GetFileName(entry.FullName) is "ffmpeg.exe" or "ffprobe.exe")
                     entry.ExtractToFile(Path.Combine(Path.GetTempPath(), Path.GetFileName(entry.FullName)), true);
-        File.Delete(zip);
+        }
+        else
+        {
+            var dest = Path.Combine(Path.GetTempPath(), "ffmpeg-linux");
+            Directory.CreateDirectory(dest);
+            using var tar = Process.Start(new ProcessStartInfo
+            {
+                FileName = "tar",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                ArgumentList = { "-xf", archive, "-C", dest }
+            })!;
+            await tar.WaitForExitAsync(ct);
+            foreach (var name in new[] { "ffmpeg", "ffprobe" })
+                File.Copy(Directory.EnumerateFiles(dest, name, SearchOption.AllDirectories).First(),
+                    Path.Combine(Path.GetTempPath(), name), true);
+            Directory.Delete(dest, true);
+        }
+        File.Delete(archive);
     }
 
     public async Task<VideoInfo> ProbeAsync(string input, CancellationToken ct)
     {
-        var (code, output, error) = await RunAsync("ffprobe.exe", ArgsBuilder.Probe(input), null, ct);
+        var (code, output, error) = await RunAsync(FfprobePath, ArgsBuilder.Probe(input), null, ct);
         if (code != 0) throw new InvalidOperationException(error);
         using var doc = JsonDocument.Parse(output);
         var root = doc.RootElement;
@@ -67,7 +101,7 @@ public sealed class FfmpegService
 
     public async Task ConvertAsync(string[] args, double duration, IProgress<double> progress, CancellationToken ct)
     {
-        var (code, _, error) = await RunAsync("ffmpeg.exe", args, line =>
+        var (code, _, error) = await RunAsync(FfmpegPath, args, line =>
         {
             if (line.StartsWith("out_time=", StringComparison.Ordinal))
                 progress.Report(Math.Clamp(ParseTime(line[9..]) / duration * 100, 0, 100));
@@ -105,7 +139,7 @@ public sealed class FfmpegService
         {
             StartInfo = new ProcessStartInfo
             {
-                FileName = Path.Combine(Path.GetTempPath(), tool),
+                FileName = tool,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true,

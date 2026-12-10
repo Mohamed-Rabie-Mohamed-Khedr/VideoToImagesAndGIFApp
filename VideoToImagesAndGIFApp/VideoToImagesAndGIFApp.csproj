@@ -1,18 +1,27 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
-    <UseWPF>true</UseWPF>
+    <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <LangVersion>14.0</LangVersion>
-    <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <ApplicationIcon>AppIcon.ico</ApplicationIcon>
     <AssemblyName>Video To Images And GIF</AssemblyName>
+    <BuiltInComInteropSupport>true</BuiltInComInteropSupport>
   </PropertyGroup>
   <ItemGroup>
-    <Content Include="AppIcon.ico" />
+    <Content Include="AppIcon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <EmbeddedResource Include="Resources\Theme.axaml" LogicalName="Theme.axaml" />
+    <EmbeddedResource Include="Resources\Strings.en.axaml" LogicalName="Strings.en.axaml" WithCulture="false" />
+    <EmbeddedResource Include="Resources\Strings.ar.axaml" LogicalName="Strings.ar.axaml" WithCulture="false" />
+  </ItemGroup>
+  <ItemGroup>
+    <PackageReference Include="Avalonia" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Desktop" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Themes.Fluent" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Fonts.Inter" Version="12.2.1" />
+    <PackageReference Include="Avalonia.Markup.Xaml.Loader" Version="12.2.1" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\VideoToImagesAndGIFApp.Core\VideoToImagesAndGIFApp.Core.csproj" />

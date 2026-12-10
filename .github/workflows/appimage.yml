@@ -1,0 +1,58 @@
+name: AppImage
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  appimage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Test
+        run: dotnet test VideoToImagesAndGIFApp.slnx
+
+      - name: Publish
+        run: dotnet publish VideoToImagesAndGIFApp/VideoToImagesAndGIFApp.csproj -c Release -r linux-x64 --self-contained true -o publish
+
+      - name: Build AppDir
+        run: |
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp -r publish/. AppDir/usr/bin/
+          ln -s "Video To Images And GIF" AppDir/usr/bin/video-to-images-gif
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/sh
+          HERE="$(dirname "$(readlink -f "$0")")"
+          exec "$HERE/usr/bin/video-to-images-gif" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          cat > AppDir/VideoToImagesAndGIFApp.desktop <<'EOF'
+          [Desktop Entry]
+          Name=Video to Images & GIF
+          Comment=Convert video to images or GIF with FFmpeg
+          Exec=video-to-images-gif
+          Icon=VideoToImagesAndGIF
+          Terminal=false
+          Type=Application
+          Categories=AudioVideo;Video;
+          EOF
+          cp AppDir/VideoToImagesAndGIFApp.desktop AppDir/usr/share/applications/
+          convert AppIcon.ico -resize 256x256 AppDir/VideoToImagesAndGIFApp.png
+          cp AppDir/VideoToImagesAndGIFApp.png AppDir/usr/share/icons/hicolor/256x256/apps/
+
+      - name: Build AppImage
+        run: |
+          curl -L -o appimagetool https://github.com/AppImage/appimagetool/releases/download/continuous/appimagetool-x86_64.AppImage
+          chmod +x appimagetool
+          ./appimagetool --appimage-extract-and-run AppDir VideoToImagesAndGIFApp-x86_64.AppImage
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: AppImage
+          path: VideoToImagesAndGIFApp-x86_64.AppImage

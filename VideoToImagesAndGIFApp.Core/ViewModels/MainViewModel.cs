@@ -1,10 +1,8 @@
 using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Windows;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using Microsoft.Win32;
 using VideoToImagesAndGIFApp.Core.Models;
 using VideoToImagesAndGIFApp.Core.Services;
 
@@ -12,6 +10,12 @@ namespace VideoToImagesAndGIFApp.Core.ViewModels;
 
 public partial class MainViewModel : ObservableObject
 {
+    public static Func<string, string>? Translate;
+
+    public static Action<string>? LanguageChanged;
+
+    public static Func<string?, Task<string?>>? PickFile;
+
     private readonly FfmpegService _ffmpeg = new();
     private CancellationTokenSource? _cts;
     private string _statusKey = "StatusReady";
@@ -104,30 +108,30 @@ public partial class MainViewModel : ObservableObject
 
     public bool IsDone => !IsRunning && OutputPath is not null;
 
+    public bool IsFailed => _statusKey == "StatusFailed";
+
+    public bool IsCancelled => _statusKey == "StatusCancelled";
+
     public string VideoSummary => Video?.Summary ?? "—";
 
     public string StatusText => _detail.Length == 0
         ? Localized(_statusKey)
         : $"{Localized(_statusKey)} — {_detail}";
 
-    public FlowDirection FlowDirection => Language == "ar" ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
-
-    private static string Localized(string key) => Application.Current.TryFindResource(key) as string ?? key;
+    private static string Localized(string key) => Translate?.Invoke(key) ?? key;
 
     private void SetStatus(string key, string detail = "")
     {
         _statusKey = key;
         _detail = detail;
         OnPropertyChanged(nameof(StatusText));
+        OnPropertyChanged(nameof(IsFailed));
+        OnPropertyChanged(nameof(IsCancelled));
     }
 
     private void ApplyLanguage()
     {
-        var app = Application.Current;
-        var dictionaries = app.Resources.MergedDictionaries;
-        var old = dictionaries.First(d => d.Source?.OriginalString.Contains("Strings.") == true);
-        dictionaries[dictionaries.IndexOf(old)] = new ResourceDictionary { Source = new Uri($"Resources/Strings.{Language}.xaml", UriKind.Relative) };
-        OnPropertyChanged(nameof(FlowDirection));
+        LanguageChanged?.Invoke(Language);
         OnPropertyChanged(nameof(StatusText));
     }
 
@@ -246,14 +250,13 @@ public partial class MainViewModel : ObservableObject
     }
 
     [RelayCommand]
-    private void Browse()
+    private async Task Browse()
     {
-        var dialog = new OpenFileDialog
+        if (PickFile is { } pick)
         {
-            Filter = "Video files|*.mp4;*.mkv;*.mov;*.avi;*.webm;*.ts;*.m4v;*.wmv;*.flv;*.mpg;*.mpeg|All files|*.*",
-            InitialDirectory = Path.GetDirectoryName(InputPath ?? _lastPath) ?? ""
-        };
-        if (dialog.ShowDialog() == true) InputPath = dialog.FileName;
+            var file = await pick(Path.GetDirectoryName(InputPath ?? _lastPath));
+            if (file is not null) InputPath = file;
+        }
     }
 
     [RelayCommand]
@@ -263,10 +266,14 @@ public partial class MainViewModel : ObservableObject
     private void OpenOutput()
     {
         var path = OutputPath!;
-        if (Mode == OutputMode.Images)
-            Process.Start(new ProcessStartInfo { FileName = path, UseShellExecute = true });
-        else
+        if (OperatingSystem.IsWindows() && Mode == OutputMode.Gif)
             Process.Start(new ProcessStartInfo { FileName = "explorer.exe", Arguments = $"/select,\"{path}\"" });
+        else
+            Process.Start(new ProcessStartInfo
+            {
+                FileName = Mode == OutputMode.Images ? path : Path.GetDirectoryName(path)!,
+                UseShellExecute = true
+            });
     }
 
     [RelayCommand]

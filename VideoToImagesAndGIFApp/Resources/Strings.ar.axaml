@@ -1,6 +1,6 @@
-<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
                     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-                    xmlns:sys="clr-namespace:System;assembly=mscorlib">
+                    xmlns:sys="using:System">
     <sys:String x:Key="AppTitle">فيديو إلى صور و GIF</sys:String>
     <sys:String x:Key="SwitchLang">English</sys:String>
     <sys:String x:Key="DropHint">اسحب الفيديو إلى هنا</sys:String>
